@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context Monitor</title>
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app" class="shell">
+    <!-- Top conversation header bar -->
+    <header class="topbar">
+      <div class="conv-pill" id="conv-title-wrap" title="">
+        <span class="status-dot" id="top-dot" aria-hidden="true"></span>
+        <span class="conv-title" id="conv-title">Đang kết nối phiên hội thoại…</span>
+      </div>
+      <button type="button" id="btn-refresh" class="icon-btn" title="Làm mới dữ liệu ngữ cảnh" aria-label="Làm mới">
+        <svg class="icon-refresh" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.62"/>
+          <path d="M13.5 2.5v2.8h-2.8"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main context status card -->
+    <section class="card main-card" aria-label="Trạng thái Context Window">
+      <div class="hero-row">
+        <div class="gauge-wrap" aria-label="Phần trăm sử dụng Context Window">
+          <svg class="gauge" viewBox="0 0 96 96" width="92" height="92" aria-hidden="true">
+            <circle class="gauge-track" cx="48" cy="48" r="38" fill="none" stroke-width="8.5"/>
+            <circle class="gauge-arc" id="gauge-arc" cx="48" cy="48" r="38" fill="none" stroke-width="8.5" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" transform="rotate(-90 48 48)"/>
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-pct" id="gauge-pct">0%</div>
+            <div class="gauge-mode" id="gauge-mode">Tự động</div>
+          </div>
+        </div>
+
+        <div class="hero-meta">
+          <div class="level-row">
+            <span class="level-orb" id="level-orb" aria-hidden="true"></span>
+            <span class="level-text" id="level-text">Đang tải…</span>
+          </div>
+          <div class="tokens-row">
+            <span class="tokens-used" id="tokens-used">0</span>
+            <span class="tokens-max" id="tokens-max">/ 1.00M</span>
+          </div>
+          <div class="model-row">
+            <span class="model-badge" id="model-badge" title="">Đang nhận diện…</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="advice-text" id="advice-text">Đang đọc số liệu ngữ cảnh từ phiên chat hiện tại…</p>
+
+      <div class="legend-row" id="legend-row" aria-label="Ngưỡng cảnh báo màu">
+        <span class="legend-item"><span class="dot dot-green"></span><span id="legend-green">&lt;150K</span></span>
+        <span class="legend-item"><span class="dot dot-yellow"></span><span id="legend-yellow">150K–300K</span></span>
+        <span class="legend-item"><span class="dot dot-red"></span><span id="legend-red">≥300K</span></span>
+      </div>
+    </section>
+
+    <!-- Auto-handoff countdown / pending banner -->
+    <section id="auto-banner" class="card auto-banner hidden" role="status" aria-live="polite">
+      <div class="auto-banner-text" id="auto-banner-text"></div>
+      <div class="auto-banner-actions">
+        <button type="button" id="btn-auto-now" class="mini-btn mini-primary">Chạy ngay</button>
+        <button type="button" id="btn-auto-cancel" class="mini-btn">Hủy</button>
+      </div>
+    </section>
+
+    <!-- Primary 1-Click CTA button -->
+    <button type="button" id="btn-handoff" class="cta-btn">
+      <svg class="cta-spark" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 1.2l1.45 4.35L13.8 7l-4.35 1.45L8 12.8l-1.45-4.35L2.2 7l4.35-1.45L8 1.2zM12.8 10.6l.65 1.95 1.95.65-1.95.65-.65 1.95-.65-1.95-1.95-.65 1.95-.65.65-1.95z"/>
+      </svg>
+      <span id="btn-handoff-label">1-Click: Lưu Handoff &amp; Mở chat mới</span>
+    </button>
+
+    <!-- Result banner after handoff -->
+    <section id="result-banner" class="card result-banner hidden" role="status" aria-live="polite">
+      <div class="result-head" id="result-title"></div>
+      <div class="result-sub" id="result-sub"></div>
+      <div class="result-actions">
+        <button type="button" id="btn-open-new-conv" class="mini-btn mini-primary hidden">Mở phiên mới</button>
+        <button type="button" id="btn-open-handoff-file" class="mini-btn hidden">Xem file Handoff</button>
+        <button type="button" id="btn-dismiss-result" class="mini-btn">Đóng</button>
+      </div>
+    </section>
+
+    <!-- Quota & Efficiency insights card -->
+    <section class="card insight-card" id="acc-quota" aria-label="Phân tích Quota và Hiệu quả xử lý">
+      <div class="insight-summary">
+        <div class="insight-row insight-heavy">
+          <div class="insight-icon insight-icon-heavy" aria-hidden="true">🔥</div>
+          <div class="insight-content">
+            <div class="insight-top">
+              <span class="insight-k">Tốn quota nhất</span>
+              <span class="insight-badge badge-heavy" id="quota-heavy-badge">—</span>
+            </div>
+            <div class="insight-name" id="quota-heavy-name">Đang chờ dữ liệu…</div>
+            <div class="insight-meta" id="quota-heavy-meta">Sẽ tự phân tích khi có lượt xử lý</div>
+          </div>
+        </div>
+
+        <div class="insight-divider"></div>
+
+        <div class="insight-row insight-eff">
+          <div class="insight-icon insight-icon-eff" aria-hidden="true">⚡</div>
+          <div class="insight-content">
+            <div class="insight-top">
+              <span class="insight-k">Model xử lý hiệu quả nhất</span>
+              <span class="insight-badge badge-eff" id="quota-eff-badge">—</span>
+            </div>
+            <div class="insight-name" id="quota-eff-name">Đang chờ dữ liệu…</div>
+            <div class="insight-meta" id="quota-eff-meta">Đánh giá theo Cache hit, tỉ lệ không lỗi &amp; hiệu suất đầu ra</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="acc-head insight-expand-btn" id="acc-quota-btn" aria-expanded="false" aria-controls="acc-quota-body">
+        <span class="acc-title insight-expand-title">Phân bổ Quota &amp; Hiệu quả theo phần việc</span>
+        <span class="acc-toggle" id="acc-quota-label">Chi tiết ▾</span>
+      </button>
+
+      <div class="acc-body hidden" id="acc-quota-body">
+        <div class="breakdown-block">
+          <div class="section-subhead">Theo nhóm công việc</div>
+          <div id="quota-cat-list" class="breakdown-list"></div>
+        </div>
+
+        <div class="breakdown-block">
+          <div class="section-subhead">Theo từng phần việc cụ thể (Top tốn quota)</div>
+          <div id="quota-task-list" class="breakdown-list"></div>
+        </div>
+
+        <div class="formula-note">
+          Công thức minh bạch từ <code>transcript.jsonl</code>: Trọng số quota = Input mới + 4×Output + 0.1×Cache.
+        </div>
+      </div>
+    </section>
+
+    <!-- Accordion 1: Technical details & chart -->
+    <section class="card accordion" id="acc-details">
+      <button type="button" class="acc-head" id="acc-details-btn" aria-expanded="false" aria-controls="acc-details-body">
+        <span class="acc-title">Chi tiết kỹ thuật &amp; Biểu đồ</span>
+        <span class="acc-toggle" id="acc-details-label">Xem thêm ▾</span>
+      </button>
+      <div class="acc-body hidden" id="acc-details-body">
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Mức tăng ngữ cảnh theo bước</span>
+            <span class="chart-sub" id="chart-sub">0 bước</span>
+          </div>
+          <svg id="ctx-chart" class="ctx-chart" viewBox="0 0 320 112" role="img" aria-label="Biểu đồ Context Window theo bước"></svg>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-k">Input mới (lượt cuối)</div>
+            <div class="stat-v" id="stat-input">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-k">Cache đọc lại</div>
+            <div class="stat-v" id="stat-cache">0 (0%)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-k">Output tích lũy</div>
+            <div class="stat-v" id="stat-output">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-k">Lượt hỏi / Tool calls</div>
+            <div class="stat-v" id="stat-turns">0 / 0</div>
+          </div>
+        </div>
+
+        <div class="tech-meta">
+          <div class="tech-row"><span>Model ID gốc</span><code id="meta-model-id">—</code></div>
+          <div class="tech-row"><span>Trạng thái phiên</span><span id="meta-run-state">—</span></div>
+          <div class="tech-row"><span>Project</span><code id="meta-project-id">—</code></div>
+        </div>
+
+        <div class="sub-actions">
+          <button type="button" id="btn-save-only" class="sec-btn">Chỉ lưu file Handoff</button>
+          <button type="button" id="btn-ai-summarize" class="sec-btn" title="Gửi yêu cầu để chính Agent hiện tại viết thêm bản HANDOFF_AI.md chi tiết">Nhờ Agent tóm tắt sâu</button>
+        </div>
+
+        <div class="handoff-history">
+          <div class="section-subhead">Handoff gần đây</div>
+          <div id="handoff-list" class="handoff-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accordion 2: Auto settings & thresholds -->
+    <section class="card accordion" id="acc-settings">
+      <button type="button" class="acc-head" id="acc-settings-btn" aria-expanded="false" aria-controls="acc-settings-body">
+        <span class="acc-title">Cài đặt tự động &amp; Ngưỡng màu</span>
+        <span class="acc-toggle" id="acc-settings-label">Tùy chỉnh ▾</span>
+      </button>
+      <div class="acc-body hidden" id="acc-settings-body">
+        <label class="switch-row">
+          <div>
+            <div class="field-label">Chế độ Tự động Handoff</div>
+            <div class="field-hint">Tự theo dõi và kích hoạt khi chạm ngưỡng (chỉ chạy lúc phiên rảnh)</div>
+          </div>
+          <input type="checkbox" id="set-auto-enabled" class="switch-input">
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+
+        <div class="field-group">
+          <label class="field-label" for="set-auto-mode">Hành động khi đạt ngưỡng tự động</label>
+          <select id="set-auto-mode" class="input-ctrl">
+            <option value="handoff_and_open">Tự lưu Handoff &amp; mở chat mới (đếm ngược 5s)</option>
+            <option value="handoff_only">Chỉ tự động lưu file Handoff</option>
+            <option value="warn_only">Chỉ hiển thị cảnh báo (Thủ công bấm nút)</option>
+          </select>
+        </div>
+
+        <div class="threshold-grid">
+          <div class="field-group">
+            <label class="field-label" for="set-yellow-k">Ngưỡng Vàng (K)</label>
+            <input type="number" id="set-yellow-k" class="input-ctrl" min="10" max="900" step="10">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="set-red-k">Ngưỡng Đỏ (K)</label>
+            <input type="number" id="set-red-k" class="input-ctrl" min="20" max="980" step="10">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="set-auto-k">Tự động (K)</label>
+            <input type="number" id="set-auto-k" class="input-ctrl" min="20" max="990" step="10">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="set-model-override">Model cho phiên chat mới</label>
+          <select id="set-model-override" class="input-ctrl">
+            <option value="">Giữ nguyên đúng model phiên cũ (Khuyên dùng)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="set-custom-prompt">Prompt mở phiên mới (tùy chọn)</label>
+          <textarea id="set-custom-prompt" class="input-ctrl textarea-ctrl" rows="3" placeholder="Để trống sẽ dùng mẫu chuẩn: tự trỏ vào {{HANDOFF_PATH}} để model đọc và làm tiếp."></textarea>
+        </div>
+
+        <div class="sub-actions">
+          <button type="button" id="btn-save-settings" class="sec-btn sec-primary">Lưu cài đặt</button>
+          <button type="button" id="btn-reset-settings" class="sec-btn">Mặc định</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

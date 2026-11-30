@@ -1,0 +1,15 @@
+{
+  "name": "context-monitor",
+  "displayName": "Context Monitor",
+  "description": "Theo dõi Context Window theo thời gian thực trong thanh bên Antigravity, tự động hoặc 1-Click lưu file Handoff tóm tắt tiến trình và mở phiên chat mới giữ đúng model đang dùng.",
+  "version": "1.0.0",
+  "author": "Luu The Kiet",
+  "homepage": "https://github.com/lynped/context-monitor-antigravity",
+  "repository": "https://github.com/lynped/context-monitor-antigravity",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Mở Context Monitor để xem dung lượng ngữ cảnh phiên hiện tại",
+    "Lưu file Handoff tóm tắt tiến trình hiện tại để chuyển sang phiên chat mới",
+    "Kiểm tra mức tiêu thụ token và cấu hình ngưỡng cảnh báo Context Window"
+  ]
+}
